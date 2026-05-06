@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Random List Picker</title>
+
+<style>
+body {
+    font-family: sans-serif;
+    background: #111;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+h1 { margin-bottom: 10px; }
+
+input {
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+}
+
+button {
+    padding: 10px 15px;
+    margin: 5px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.add { background: #00d2ff; }
+.spin { background: #00ff99; font-size: 18px; }
+.remove { background: #ff4d4d; }
+
+.list {
+    margin-top: 20px;
+    max-width: 400px;
+    margin-inline: auto;
+}
+
+.item {
+    background: #222;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.weight {
+    width: 60px;
+}
+
+.result {
+    margin-top: 30px;
+    font-size: 30px;
+    color: #00ffcc;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎲 Random Picker</h1>
+
+<input id="nameInput" placeholder="ใส่ชื่อรายการ">
+<button class="add" onclick="addItem()">เพิ่ม</button>
+
+<div class="list" id="list"></div>
+
+<button class="spin" onclick="pick()">สุ่ม!</button>
+
+<div class="result" id="result">---</div>
+
+<script>
+let items = [
+    { name: "A", weight: 1 },
+    { name: "B", weight: 1 }
+];
+
+function render() {
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+
+    items.forEach((item, i) => {
+        list.innerHTML += `
+        <div class="item">
+            <span>${item.name}</span>
+            <input class="weight" type="number" min="1" value="${item.weight}" 
+                onchange="updateWeight(${i}, this.value)">
+            <button class="remove" onclick="removeItem(${i})">X</button>
+        </div>`;
+    });
+}
+
+function addItem() {
+    const input = document.getElementById("nameInput");
+    const val = input.value.trim();
+
+    if (!val) return;
+
+    items.push({ name: val, weight: 1 });
+    input.value = "";
+    render();
+}
+
+function removeItem(i) {
+    items.splice(i, 1);
+    render();
+}
+
+function updateWeight(i, val) {
+    items[i].weight = Math.max(1, parseInt(val) || 1);
+}
+
+// 🎯 สุ่มแบบถ่วงน้ำหนักจริง
+function pick() {
+    let total = items.reduce((sum, item) => sum + item.weight, 0);
+
+    let rand = Math.random() * total;
+
+    for (let item of items) {
+        if (rand < item.weight) {
+            showResult(item.name);
+            return;
+        }
+        rand -= item.weight;
+    }
+}
+
+function showResult(text) {
+    const result = document.getElementById("result");
+    result.innerText = text;
+}
+
+render();
+</script>
+
+</body>
+</html>
